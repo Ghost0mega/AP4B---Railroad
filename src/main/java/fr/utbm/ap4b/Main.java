@@ -1,8 +1,8 @@
 package fr.utbm.ap4b;
 
+import fr.utbm.ap4b.board.Ligne;
+import fr.utbm.ap4b.board.Plateau;
 import fr.utbm.ap4b.io.PlateauLoader;
-import fr.utbm.ap4b.model.Ligne;
-import fr.utbm.ap4b.model.Plateau;
 
 public class Main {
     public static void main(String[] args) throws Exception {

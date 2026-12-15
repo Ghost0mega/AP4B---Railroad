@@ -1,4 +1,6 @@
-package fr.utbm.ap4b.model;
+package fr.utbm.ap4b.board;
+
+import fr.utbm.ap4b.game.Couleur;
 
 public class Ligne {
     private final String id;

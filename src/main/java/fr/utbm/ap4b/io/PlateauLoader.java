@@ -1,10 +1,11 @@
 package fr.utbm.ap4b.io;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.utbm.ap4b.model.Couleur;
-import fr.utbm.ap4b.model.Lieu;
-import fr.utbm.ap4b.model.Ligne;
-import fr.utbm.ap4b.model.Plateau;
+
+import fr.utbm.ap4b.board.Lieu;
+import fr.utbm.ap4b.board.Ligne;
+import fr.utbm.ap4b.board.Plateau;
+import fr.utbm.ap4b.game.Couleur;
 
 import java.io.IOException;
 import java.io.InputStream;

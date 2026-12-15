@@ -1,4 +1,4 @@
-package fr.utbm.ap4b.model;
+package fr.utbm.ap4b.game;
 
 public enum Couleur {
     ROUGE,

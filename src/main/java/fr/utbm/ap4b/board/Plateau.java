@@ -1,4 +1,4 @@
-package fr.utbm.ap4b.model;
+package fr.utbm.ap4b.board;
 
 import java.util.ArrayList;
 import java.util.Collections;
