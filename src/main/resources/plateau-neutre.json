@@ -1,0 +1,13 @@
+{
+  "lieux": [
+    { "id": "L1", "nom": "Point Alpha", "x": 100, "y": 150 },
+    { "id": "L2", "nom": "Point Beta", "x": 300, "y": 150 },
+    { "id": "L3", "nom": "Point Gamma", "x": 200, "y": 320 }
+  ],
+  "lignes": [
+    { "id": "R1", "de": "L1", "vers": "L2", "longueur": 2, "couleur": "ROUGE" },
+    { "id": "R2", "de": "L2", "vers": "L3", "longueur": 3, "couleur": "BLEU" },
+    { "id": "R3", "de": "L1", "vers": "L3", "longueur": 2, "couleur": "NEUTRE" },
+    { "id": "R4", "de": "L1", "vers": "L3", "longueur": 3, "couleur": "VERT" }
+  ]
+}
