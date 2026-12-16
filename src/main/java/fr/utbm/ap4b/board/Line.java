@@ -8,7 +8,7 @@ public class Line {
     private final Place arrival;
     private final int length;
     private final Color color;
-    private String ownerId; // null while the line is unclaimed
+    private int ownerId;
 
     public Line(String id, Place departure, Place arrival, int length, Color color) {
         this.id = id;
@@ -16,7 +16,7 @@ public class Line {
         this.arrival = arrival;
         this.length = length;
         this.color = color;
-        this.ownerId = null;
+        this.ownerId = -1;
     }
 
     public String getId() { return id; }
@@ -24,13 +24,13 @@ public class Line {
     public Place getArrival() { return arrival; }
     public int getLength() { return length; }
     public Color getColor() { return color; }
-    public String getOwnerId() { return ownerId; }
+    public int getOwnerId() { return ownerId; }
 
     public boolean isFree() {
-        return ownerId == null;
+        return ownerId == -1;
     }
 
-    public void claim(String playerId) {
+    public void claim(int playerId) {
         if (!isFree()) {
             throw new IllegalStateException("Line " + id + " is already claimed.");
         }
