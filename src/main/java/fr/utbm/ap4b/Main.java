@@ -1,19 +1,19 @@
 package fr.utbm.ap4b;
 
-import fr.utbm.ap4b.board.Ligne;
-import fr.utbm.ap4b.board.Plateau;
-import fr.utbm.ap4b.io.PlateauLoader;
+import fr.utbm.ap4b.board.Line;
+import fr.utbm.ap4b.board.Board;
+import fr.utbm.ap4b.io.BoardLoader;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        Plateau plateau = PlateauLoader.chargerDepuisRessource("/plateau-neutre.json");
+        Board board = BoardLoader.loadFromResource("/plateau-neutre.json");
 
-        System.out.println("Lieux :");
-        plateau.getLieux().forEach(System.out::println);
+        System.out.println("Places:");
+        board.getPlaces().forEach(System.out::println);
 
-        System.out.println("\nLignes :");
-        for (Ligne ligne : plateau.getLignes()) {
-            System.out.println(ligne);
+        System.out.println("\nLines:");
+        for (Line line : board.getLines()) {
+            System.out.println(line);
         }
     }
 }

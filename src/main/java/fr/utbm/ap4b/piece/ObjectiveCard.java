@@ -4,19 +4,22 @@ import fr.utbm.ap4b.board.*;
 
 public class ObjectiveCard extends Card {
 	//Attributes:
-	private Lieu start;
-	private Lieu end;
+	private Place start;
+	private Place end;
 	private int point;
+	private boolean completed;
 	
 	//Constructors:
 	ObjectiveCard() {
 	}
 	
 	//Methods:
-	public void setStart(Lieu start) { this.start = start; }
-	public Lieu getStart() { return this.start; }
-	public void setEnd(Lieu end) { this.end = end; }
-	public Lieu getEnd() { return this.end; }
+	public void setStart(Place start) { this.start = start; }
+	public Place getStart() { return this.start; }
+	public void setEnd(Place end) { this.end = end; }
+	public Place getEnd() { return this.end; }
 	public void setPoint(int point) { this.point = point; }
 	public int getPoint() {return this.point; }
+	public void setCompleted(boolean completed) { this.completed = completed; }
+	public boolean getCompleted() { return this.completed; }
 }
