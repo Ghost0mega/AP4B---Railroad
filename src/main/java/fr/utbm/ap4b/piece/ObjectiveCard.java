@@ -6,7 +6,7 @@ public class ObjectiveCard extends Card {
 	//Attributes:
 	private Place start;
 	private Place end;
-	private int point;
+	private int points;
 	private boolean completed;
 	
 	//Constructors:
@@ -18,8 +18,8 @@ public class ObjectiveCard extends Card {
 	public Place getStart() { return this.start; }
 	public void setEnd(Place end) { this.end = end; }
 	public Place getEnd() { return this.end; }
-	public void setPoint(int point) { this.point = point; }
-	public int getPoint() {return this.point; }
+	public void setPoints(int points) { this.points = points; }
+	public int getPoints() {return this.points; }
 	public void setCompleted(boolean completed) { this.completed = completed; }
 	public boolean getCompleted() { return this.completed; }
 }
