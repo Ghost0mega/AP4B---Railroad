@@ -4,10 +4,11 @@ public class Player {
 	//Attributes:
 	private int id;
 	private static int nextId = 0;
+	private int points;
 	private String username;
 	
 	//Constructors:
-	Player() {
+	public Player() {
 		this.id = nextId++;
 		this.username = "Player" + this.id;
 	}

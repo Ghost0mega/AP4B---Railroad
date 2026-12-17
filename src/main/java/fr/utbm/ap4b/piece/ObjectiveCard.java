@@ -1,12 +1,12 @@
 package fr.utbm.ap4b.piece;
 
-import fr.utbm.ap4b.board.*;
+import fr.utbm.ap4b.board.Lieu;
 
 public class ObjectiveCard extends Card {
 	//Attributes:
 	private Lieu start;
 	private Lieu end;
-	private int point;
+	private int points;
 	
 	//Constructors:
 	ObjectiveCard() {
@@ -17,6 +17,6 @@ public class ObjectiveCard extends Card {
 	public Lieu getStart() { return this.start; }
 	public void setEnd(Lieu end) { this.end = end; }
 	public Lieu getEnd() { return this.end; }
-	public void setPoint(int point) { this.point = point; }
-	public int getPoint() {return this.point; }
+	public void setPoints(int points) { this.points = points; }
+	public int getPoints() {return this.points; }
 }
