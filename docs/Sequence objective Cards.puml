@@ -1,0 +1,26 @@
+@startuml
+actor Joueur
+participant "CardView" as View
+participant "Round" as Round
+participant "Game" as Game
+participant "Player" as Player
+
+Joueur -> View : clic "Reprendre des tickets"
+View -> Round : drawObjevtiveCards()
+Round -> Game : playerDrawObjectiveCards(3)
+note right of Game : Retourne les 3 premiers tickets\n(ou tous s'il en reste moins de 3)
+Game --> Round : List<ObjectiveCard> pickedCards
+Round --> View : display(pickedCards)
+View --> Joueur : affiche les tickets piochés
+
+Joueur -> View : sélectionne les tickets à garder
+View -> Round : validateChoice(keeped, rejected)
+
+Round -> Player : addObjectiveCards(keeped)
+opt le joueur ne garde pas toutes les cartes
+    Round -> Game : putBack(rejected)
+    note right : Placés sous le paquet,\ndans l'ordre choisi par le joueur
+end
+Round --> View : tour terminé
+View --> Joueur : mise à jour de la vue
+@enduml

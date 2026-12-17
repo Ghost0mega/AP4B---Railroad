@@ -37,15 +37,15 @@ package "fr.utbm.ap4b.view" #F1F5F9 {
 
 package "fr.utbm.ap4b.game" #EFF6FF {
   enum Color <<enum>> {
-    ROUGE
-    BLEU
-    VERT
-    JAUNE
-    NOIR
-    BLANC
+    RED
+    BLUE
+    GREEN
+    YELLOW
+    BLACK
+    WHITE
     ORANGE
-    VIOLET
-    NEUTRE
+    PURPLE
+    NEUTRAL
   }
 
   class Player {
@@ -54,12 +54,15 @@ package "fr.utbm.ap4b.game" #EFF6FF {
     - username : String
     - objectiveCards : ArrayList<ObjectiveCard>
     - transportCards : ArrayList<TransportCard>
-    - amountOfTransport : int
+    - pieces : int
     __
-    + addTrainCard(transportCard : TransportCard) : void
-    + addObjectiveCard(objectiveCard : ObjectiveCard) : void
+    + addTransportCard(transportCard : TransportCard) : void
+    + addObjectiveCards(cards: List<ObjectiveCards>) : void
+    + addPoints(amount: int)
     + countTransportCard(color : Color) : int
     + canAffordTransport(line : Line) : boolean
+    + removeTransportCards(cards: List<TransportCard>) : void
+    + removePieces(amount: int) : void
     + payTransport(line : Line, chosenColor : Color) : List<TransportCard>
     + getOwnedStations() : List<Station>
   }
@@ -68,14 +71,23 @@ package "fr.utbm.ap4b.game" #EFF6FF {
     ~ currentPlayer : Player
     - game : Game
     __
-    + build() : void
+    + canBuild(line: Line, cards: List<TransportCard>) : boolean
+    + build(place: Place cards: List<TransportCard>) : void
+    + checkBuild(): boolean
+    + checkCards(supplementCards: List<TransportCards>, color: Color) : boolean
     + getCurrentPlayer() : Player
     + drawTransportCard() : TransportCard
     + drawObjectiveCard() : ObjectiveCard
     + discardTransportCards(cards : List<TransportCard>) : void
-    + claimLine(player : Player, line : Line, chosenColor : Color) : boolean
-    + playerDrawTransportCard(player : Player) : void
-    + playerDrawObjectiveCard(player : Player) : void
+    + claimLine(player : Player, line : Line) : boolean
+    + claimTunnel
+    + playerDrawTransportCard(index : int) : void
+    + playerDrawObjectiveCard(amount : int) : void
+    + validateChoise(keeped: List<TransportCard>, rejected: List<TransportCard>) : void
+    + validateCardsTunnel(tunnel: Line, cards: List<TransportCard>) : boolean
+    + putBack(rejected: List<TransportCard>) : void
+    + computeSupplement(cards: List<TransportCard>, color: Color) : int
+    - validateDiscards(): boolean
   }
 
   class Game {
@@ -93,6 +105,13 @@ package "fr.utbm.ap4b.game" #EFF6FF {
     + nextTurn() : void
     + checkLastTurn() : Boolean
     + checkFinished() : Boolean
+    + discardTransportCards(cards: List<TransportCard>) : void
+    + isLineFree(line: Line) : Boolean
+    + markLine(line: Line, player: Player) : void
+    + buildStation(place: Place): void
+    + checkBackInGame() : void
+    + revealTransportCards(amount: int) : List<TransportCard>
+    - refillDeck(): void
   }
 }
 

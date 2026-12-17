@@ -1,0 +1,34 @@
+@startuml
+actor Joueur
+participant "CardView" as View
+participant "Round" as Round
+participant "Game" as Game
+participant "Player" as Player
+
+Joueur -> View : clic sur carte face visible (index i)
+View -> Round : playerDrawnTransportCard(i)
+note right of Round: Dans le cas où il n'y a plus de cartes\nni dans la pioche ni dans la défausse,\nl'action n'est pas disponible.
+
+alt carte i est une Type.NEUTRAL ET pickedCards > 0
+    Round --> View : erreur "Carte neutre uniquement en première carte"
+    View --> Joueur : message d'erreur
+else prise valide
+    Round -> Game : playerDrawTransportCard(i)
+    Game --> Round : card
+    Game -> Game : replacePickedCard(i)
+    note right of Game : Si la pioche est vide,\nrefillDeck() avant le tirage
+    Round -> Player : addTransportCard(card)
+    Round -> Round : pickedCards++
+    opt carte est une Type.NEUTRAL
+        Round -> Round : isFinish = true
+    end
+    Round -> Game : checkGetBackInGame()
+    loop tant que >= 3 Type.NEUTRAL face visible
+        Game -> Game : défausser les 5 cartes visibles
+        Game -> Game : révéler 5 nouvelles cartes
+    end
+    Round --> View : Mise à jour de la vue
+    View --> Joueur : affiche cartes visibles et main
+end
+
+@enduml
