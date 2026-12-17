@@ -1,6 +1,6 @@
 package fr.utbm.ap4b.game;
 
-public enum Couleur {
+public enum Color {
     ROUGE,
     BLEU,
     VERT,
