@@ -1,0 +1,194 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 0
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 65
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+hide empty members
+
+skinparam package {
+  BorderColor #94A3B8
+  FontColor #1E293B
+  FontStyle bold
+}
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  ArrowColor #475569
+  FontColor #0F172A
+  HeaderBackgroundColor #E2E8F0
+}
+
+skinparam enum {
+  BackgroundColor #FFFBEB
+  BorderColor #D97706
+}
+
+package "fr.utbm.ap4b.view" #F1F5F9 {
+  class "GameView" as GameView  #F1F5F9 {
+    + render(game : Game) : void
+  }
+}
+
+package "fr.utbm.ap4b.game" #EFF6FF {
+  enum Color <<enum>> {
+    ROUGE
+    BLEU
+    VERT
+    JAUNE
+    NOIR
+    BLANC
+    ORANGE
+    VIOLET
+    NEUTRE
+  }
+
+  class Player {
+    - id : int
+    - points : int
+    - username : String
+    - objectiveCards : ArrayList<ObjectiveCard>
+    - transportCards : ArrayList<TransportCard>
+    - amountOfTransport : int
+    __
+    + addTrainCard(transportCard : TransportCard) : void
+    + addObjectiveCard(objectiveCard : ObjectiveCard) : void
+    + countTransportCard(color : Color) : int
+    + canAffordTransport(line : Line) : boolean
+    + payTransport(line : Line, chosenColor : Color) : List<TransportCard>
+    + getOwnedStations() : List<Station>
+  }
+
+  class Round {
+    ~ currentPlayer : Player
+    - game : Game
+    __
+    + build() : void
+    + getCurrentPlayer() : Player
+    + drawTransportCard() : TransportCard
+    + drawObjectiveCard() : ObjectiveCard
+    + discardTransportCards(cards : List<TransportCard>) : void
+    + claimLine(player : Player, line : Line, chosenColor : Color) : boolean
+    + playerDrawTransportCard(player : Player) : void
+    + playerDrawObjectiveCard(player : Player) : void
+  }
+
+  class Game {
+    - board : Board
+    - players : List<Player>
+    - currentPlayerIndex : int
+    - transportDeck : List<TransportCard>
+    - transportDiscardPile : List<TransportCard>
+    - objectiveDeck : List<ObjectiveCard>
+    - isLastTurn : boolean
+    - lastPlayerid : int
+    - isFinished : boolean
+    __
+    + initGame(board : Board, players : List<Player>,\n    initialTransportCard : List<TransportCard>,\n    initialObjectiveCards : List<ObjectiveCard>,\n    startingTrainsPerPlayer : int, startingTrainCardsPerPlayer : int) : void
+    + nextTurn() : void
+    + checkLastTurn() : Boolean
+    + checkFinished() : Boolean
+  }
+}
+
+package "fr.utbm.ap4b.piece" #FDF4FF {
+  class TransportCard {
+    - type : Color
+  }
+
+  abstract class Card {
+    - id : int
+  }
+
+  class ObjectiveCard {
+    - start : Place
+    - end : Place
+    - point : int
+    - completed : boolean
+  }
+    
+  class Station {
+    - id : int
+    - owner : Player
+    - location : Place
+  }
+}
+
+package "fr.utbm.ap4b.board" #F0FDF4 {
+  class Board {
+    - places : Map<String, Place>
+    - lines : List<Line>
+  }
+
+  class Line {
+    - id : int
+    - departure : Place
+    - arrival : Place
+    - length : int
+    - color : Color
+    - ownerId : int
+    __
+    + isFree() : boolean
+    + claim(playerId : int) : void
+  }
+
+  class Place {
+    - id : int
+    - name : String
+    - x : int
+    - y : int
+  }
+  
+}
+
+package "fr.utbm.ap4b.io" #FFF7ED {
+  class BoardLoader {
+    + {static} loadFromResource(resourcePath : String) : Board
+  }
+
+  class "CardLoader" as CardLoader #F1F5F9 {
+    + {static} loadTransportCard(...) : List<TransportCard>
+    + {static} loadObjectiveCards(...) : List<ObjectiveCard>
+  }
+}
+
+
+' --- Héritage ---
+TransportCard -down-|> Card
+ObjectiveCard -up-|> Card
+
+' --- Relations ---
+GameView ..> Game : <<observes>>
+
+Game "1" o-- "1" Board
+Game "1" o-- "2..*" Player
+Game "1" o-- "*" TransportCard
+Game "1" o-- "*" ObjectiveCard
+
+Round --> "1" Player : currentPlayer
+Round -right-> "1" Game
+
+Player "1" o-- "*" TransportCard
+Player "1" o-- "*" ObjectiveCard
+
+Board "1" *-- "*" Place
+Board "1" *-- "*" Line
+Line "*" --> "2" Place
+Line --> "1" Color
+
+TransportCard --> "1" Color
+ObjectiveCard --> "2" Place
+
+BoardLoader ..> Board : <<creates>>
+CardLoader ..> TransportCard : <<creates>>
+CardLoader ..> ObjectiveCard : <<creates>>
+
+Station "1" --> "1" Place
+Station "3" --> "1" Player
+
+@enduml
