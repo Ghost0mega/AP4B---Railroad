@@ -1,14 +1,14 @@
 package fr.utbm.ap4b.piece;
 
-import fr.utbm.ap4b.game.*;
+import fr.utbm.ap4b.game.Color;
 
-public class TrainCard extends Card {
+public class TransportCard extends Card {
 	//Attributes:
 	private Color type;
 	
 	//Constructors:
-	TrainCard() {
-		this.type = Color.NEUTRE;
+	TransportCard() {
+		this.type = Color.NEUTRAL;
 	}
 	
 	//Methods:

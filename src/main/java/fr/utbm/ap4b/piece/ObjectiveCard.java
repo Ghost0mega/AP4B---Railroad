@@ -1,13 +1,13 @@
 package fr.utbm.ap4b.piece;
 
-import fr.utbm.ap4b.board.*;
+import fr.utbm.ap4b.board.Place;
 
 public class ObjectiveCard extends Card {
 	//Attributes:
-	private Place start;
-	private Place end;
-	private int points;
 	private boolean completed;
+    private int points;
+    private Place start;
+    private Place end;
 	
 	//Constructors:
 	ObjectiveCard() {

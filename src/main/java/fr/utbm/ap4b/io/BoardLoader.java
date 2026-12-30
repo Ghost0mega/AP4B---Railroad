@@ -1,18 +1,20 @@
 package fr.utbm.ap4b.io;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import fr.utbm.ap4b.board.Place;
-import fr.utbm.ap4b.board.Line;
-import fr.utbm.ap4b.board.Board;
-import fr.utbm.ap4b.game.Color;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import fr.utbm.ap4b.board.Board;
+import fr.utbm.ap4b.board.Line;
+import fr.utbm.ap4b.board.Place;
+import fr.utbm.ap4b.game.Color;
+
 public class BoardLoader {
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private static class BoardJson {
         @JsonProperty("lieux")
@@ -39,15 +41,12 @@ public class BoardLoader {
     }
 
     public static Board loadFromResource(String resourcePath) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-
-        try (InputStream inputStream =
-                     BoardLoader.class.getResourceAsStream(resourcePath)) {
+        try (InputStream inputStream = BoardLoader.class.getResourceAsStream(resourcePath)) {
             if (inputStream == null) {
                 throw new IOException("File not found: " + resourcePath);
             }
 
-            BoardJson data = mapper.readValue(inputStream, BoardJson.class);
+            BoardJson data = MAPPER.readValue(inputStream, BoardJson.class);
             Board board = new Board();
 
             for (Place place : data.places) {

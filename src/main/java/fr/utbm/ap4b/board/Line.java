@@ -1,14 +1,15 @@
 package fr.utbm.ap4b.board;
 
 import fr.utbm.ap4b.game.Color;
+import fr.utbm.ap4b.game.Player;
 
 public class Line {
+    private final int length;
     private final String id;
+    private final Color color;
     private final Place departure;
     private final Place arrival;
-    private final int length;
-    private final Color color;
-    private int ownerId;
+    private Player owner;
 
     public Line(String id, Place departure, Place arrival, int length, Color color) {
         this.id = id;
@@ -16,7 +17,7 @@ public class Line {
         this.arrival = arrival;
         this.length = length;
         this.color = color;
-        this.ownerId = -1;
+        this.owner = null;
     }
 
     public String getId() { return id; }
@@ -24,22 +25,22 @@ public class Line {
     public Place getArrival() { return arrival; }
     public int getLength() { return length; }
     public Color getColor() { return color; }
-    public int getOwnerId() { return ownerId; }
+    public Player getOwner() { return owner; }
 
     public boolean isFree() {
-        return ownerId == -1;
+        return owner == null;
     }
 
-    public void claim(int playerId) {
+    public void claim(Player player) {
         if (!isFree()) {
             throw new IllegalStateException("Line " + id + " is already claimed.");
         }
-        this.ownerId = playerId;
+        this.owner = player;
     }
 
     @Override
     public String toString() {
-        String status = isFree() ? "Free" : "Claimed by " + ownerId;
+        String status = isFree() ? "Free" : "Claimed by " + owner.getUsername();
         return id + " : " + departure.getName() + " <-> " + arrival.getName()
                 + " [length=" + length + ", color=" + color + ", " + status + "]";
     }

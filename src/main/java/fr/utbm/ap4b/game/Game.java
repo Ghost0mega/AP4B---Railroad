@@ -4,36 +4,75 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import fr.utbm.ap4b.board.*;
-import fr.utbm.ap4b.piece.*;
+import fr.utbm.ap4b.board.Board;
+import fr.utbm.ap4b.board.Line;
+import fr.utbm.ap4b.board.Place;
+import fr.utbm.ap4b.piece.ObjectiveCard;
+import fr.utbm.ap4b.piece.TransportCard;
 
 public class Game {
+    //Attributs:
+    private boolean isLastTurn;
+    private boolean isFinished;
+    private int currentPlayerIndex;
+    private int lastPlayerid;
     private Board board;
     private List<Player> players;
-    private int currentPlayerIndex;
-
-    private List<TrainCard> trainDeck;
-    private List<TrainCard> trainDiscardPile;
+    private List<TransportCard> transportDeck;
+    private List<TransportCard> transportDiscardPile;
     private List<ObjectiveCard> objectiveDeck;
 
-    private boolean finished;
-
+    //Constructeurs:
     public Game() {
         this.players = new ArrayList<>();
-        this.trainDeck = new ArrayList<>();
-        this.trainDiscardPile = new ArrayList<>();
+        this.transportDeck = new ArrayList<>();
+        this.transportDiscardPile = new ArrayList<>();
         this.objectiveDeck = new ArrayList<>();
         this.currentPlayerIndex = 0;
-        this.finished = false;
+        this.isFinished = false;
+    }
+
+    //Méthodes:
+    public Board getBoard() {
+        return board;
+    }
+
+    public List<Player> getPlayers() {
+        return Collections.unmodifiableList(players);
+    }
+
+    public int getTransportDeckSize() {
+        return transportDeck.size();
+    }
+
+    public int getTransportDiscardSize() {
+        return transportDiscardPile.size();
+    }
+
+    public int getObjectiveDeckSize() {
+        return objectiveDeck.size();
+    }
+
+    public boolean isFinished() {
+        return isFinished;
+    }
+
+    public void setFinished(boolean finished) {
+        this.isFinished = finished;
+    }
+
+    public boolean checkFinished() {
+        //TODO
+        return false;
     }
 
     public void initGame(
             Board board,
             List<Player> players,
-            List<TrainCard> initialTrainCards,
+            List<TransportCard> initialTransportCards,
             List<ObjectiveCard> initialObjectiveCards,
-            int startingTrainsPerPlayer,
-            int startingTrainCardsPerPlayer) {
+            int startingTransportsPerPlayer,
+            int startingTransportCardsPerPlayer) {
         if (players == null || players.size() < 2) {
             throw new IllegalArgumentException("Il faut au moins 2 joueurs pour démarrer une partie.");
         }
@@ -41,21 +80,21 @@ public class Game {
         this.board = board;
         this.players = new ArrayList<>(players);
         this.currentPlayerIndex = 0;
-        this.finished = false;
+        this.isFinished = false;
 
-        this.trainDeck = new ArrayList<>(initialTrainCards);
-        this.trainDiscardPile = new ArrayList<>();
+        this.transportDeck = new ArrayList<>(initialTransportCards);
+        this.transportDiscardPile = new ArrayList<>();
         this.objectiveDeck = new ArrayList<>(initialObjectiveCards);
 
-        Collections.shuffle(this.trainDeck);
+        Collections.shuffle(this.transportDeck);
         Collections.shuffle(this.objectiveDeck);
 
         for (Player player : this.players) {
-            player.setAmountOfTrains(startingTrainsPerPlayer);
-            for (int i = 0; i < startingTrainCardsPerPlayer; i++) {
-                TrainCard drawn = drawTrainCard();
+            player.setAmountOfPieces(startingTransportsPerPlayer);
+            for (int i = 0; i < startingTransportCardsPerPlayer; i++) {
+                TransportCard drawn = drawTransportCard();
                 if (drawn != null) {
-                    player.addTrainCard(drawn);
+                    player.addTransportCard(drawn);
                 }
             }
         }
@@ -74,16 +113,21 @@ public class Game {
         }
     }
 
-    public TrainCard drawTrainCard() {
-        if (trainDeck.isEmpty()) {
-            if (trainDiscardPile.isEmpty()) {
+    public boolean checkLastTurn() {
+        //TODO
+        return false;
+    }
+
+    public TransportCard drawTransportCard() {
+        if (transportDeck.isEmpty()) {
+            if (transportDiscardPile.isEmpty()) {
                 return null;
             }
-            trainDeck.addAll(trainDiscardPile);
-            trainDiscardPile.clear();
-            Collections.shuffle(trainDeck);
+            transportDeck.addAll(transportDiscardPile);
+            transportDiscardPile.clear();
+            Collections.shuffle(transportDeck);
         }
-        return trainDeck.remove(trainDeck.size() - 1);
+        return transportDeck.remove(transportDeck.size() - 1);
     }
 
     public ObjectiveCard drawObjectiveCard() {
@@ -93,14 +137,14 @@ public class Game {
         return objectiveDeck.remove(objectiveDeck.size() - 1);
     }
 
-    public void discardTrainCards(List<TrainCard> cards) {
+    public void discardTransportCards(List<TransportCard> cards) {
         if (cards != null && !cards.isEmpty()) {
-            trainDiscardPile.addAll(cards);
+            transportDiscardPile.addAll(cards);
         }
     }
 
     public boolean claimLine(Player player, Line line, Color chosenColor) {
-        if (finished || player == null || line == null) {
+        if (isFinished || player == null || line == null) {
             return false;
         }
         if (!player.equals(getCurrentPlayer())) {
@@ -109,24 +153,30 @@ public class Game {
         if (!line.isFree()) {
             return false;
         }
-        if (!player.canAffordTrainRide(line)) {
+        if (!player.canAffordTransport(line)) {
             return false;
         }
 
-        List<TrainCard> spentCards = player.payTrainRide(line, chosenColor);
-        discardTrainCards(spentCards);
+        List<TransportCard> spentCards = player.payTransport(line, chosenColor);
+        discardTransportCards(spentCards);
 
-        line.claim(player.getId());
+        line.claim(player);
         nextTurn();
         return true;
     }
 
-    public void playerDrawTrainCard(Player player) {
+    public boolean isLineFree(Line line) { return line.isFree(); }
+
+    public void markLine(Line line, Player player) {
+        //TODO
+    }
+
+    public void playerDrawTransportCard(Player player) {
         if (player != null) {
             for (int i = 0; i < 2; i++) {
-                TrainCard card = drawTrainCard();
+                TransportCard card = drawTransportCard();
                 if (card != null) {
-                    player.addTrainCard(card);
+                    player.addTransportCard(card);
                 }
             }
         }
@@ -143,32 +193,22 @@ public class Game {
         nextTurn();
     }
 
-    // Getters utiles
-    public Board getBoard() {
-        return board;
+    public void buildStation(Place location) {
+        //TODO
     }
 
-    public List<Player> getPlayers() {
-        return Collections.unmodifiableList(players);
+    public void checkBackInGame() {
+        throw new UnsupportedOperationException();
+        //TODO
     }
 
-    public int getTrainDeckSize() {
-        return trainDeck.size();
+    public List<TransportCard> revealTransportCards(int amount) {
+        throw new UnsupportedOperationException();
+        //TODO
     }
 
-    public int getTrainDiscardSize() {
-        return trainDiscardPile.size();
-    }
-
-    public int getObjectiveDeckSize() {
-        return objectiveDeck.size();
-    }
-
-    public boolean isFinished() {
-        return finished;
-    }
-
-    public void setFinished(boolean finished) {
-        this.finished = finished;
+    private void refillDeck() {
+        //TODO
+        throw new UnsupportedOperationException();
     }
 }

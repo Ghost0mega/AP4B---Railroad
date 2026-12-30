@@ -1,14 +1,19 @@
 package fr.utbm.ap4b.board;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class Place {
-    private String id;
-    private String name;
-    private int x;
-    private int y;
+    private final int x;
+    private final int y;
+    private final String id;
+    private final String name;
 
-    public Place() {}
-
-    public Place(String id, String name, int x, int y) {
+    @JsonCreator
+    public Place(@JsonProperty("id") String id,
+                 @JsonProperty("nom") String name,
+                 @JsonProperty("x") int x,
+                 @JsonProperty("y") int y) {
         this.id = id;
         this.name = name;
         this.x = x;
@@ -19,9 +24,4 @@ public class Place {
     public String getName() { return name; }
     public int getX() { return x; }
     public int getY() { return y; }
-
-    @Override
-    public String toString() {
-        return name + " (" + id + ")";
-    }
 }
