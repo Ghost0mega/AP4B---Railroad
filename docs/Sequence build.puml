@@ -1,0 +1,39 @@
+@startuml
+actor Joueur
+participant "StationView" as View
+participant "Round" as Round
+participant "Game" as Game
+participant "Player" as Player
+
+Joueur -> View : clic "Construire une gare"
+View -> Round : checkBuild()
+Round -> Round : validation()
+
+Round -> Player : getOwnedStations()
+ Player --> Round : nbStations
+Round --> View : display(cost = nbStations + 1 card)
+View --> Joueur : propose lieu et cartes à défausser
+
+Joueur -> View : sélectionne ville et cartes
+View -> Round : build(place, cards)
+
+Round -> Game : isFree(place)
+Game --> Round : booléen
+alt ville occupée
+    Round --> View : erreur "Ville déjà occupée"
+    View --> Joueur : message d'erreur
+else ville libre
+    Round -> Round : validateDiscard(cards, nbStation + 1)
+    note right of Round : Nombre de cartes correct,\nmême couleur sauf pour la 1re gare
+    alt défausse invalide
+        Round --> View : erreur "Cartes incorrectes"
+        View --> Joueur : message d'erreur
+    else défausse valide
+        Round -> Player : removeTransportCards(cards)
+        Round -> Game : discardTransportCards(cards)
+        Round -> Game : buildStation(place)
+        Round --> View : gare construite
+        View --> Joueur : Mise à jour de la vue
+    end
+end
+@enduml

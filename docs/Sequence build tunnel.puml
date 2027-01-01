@@ -1,0 +1,45 @@
+@startuml
+actor Joueur
+participant "RouteView" as View
+participant "Round" as Round
+participant "Game" as Game
+participant "Player" as Player
+
+Joueur -> View : sélectionne le tunnel et les cartes de base
+View -> Round : claimTunnel(tunnel, baseCards)
+Round -> Round : checkBuild()
+Round -> Round : validateCardsTunnel(tunnel, baseCards)
+
+alt cartes de base invalides ou route indisponible
+    Round --> View : erreur
+    View --> Joueur : message d'erreur
+else cartes de base valides
+    Round -> Game : revealTransportCards(3)
+    note right of Game : Si pioche et défausse sont insuffisantes,\nseules les cartes disponibles sont révélées
+    Game --> Round : revealedCards
+    Round -> Round : computeSupplement(revealedcards, color)
+    alt aucune carte supplémentaire requise
+        Round -> Player : removeTransportCards(basedCards)
+        Round -> Game : discardTransportCards(baseCards)
+        Round -> Player : removePieces(size)
+        Round -> Player : addPoints(scorePour(size))
+        Round -> Game : markLine(tunnel, player)
+    else cartes supplémentaires requises
+        Round -> Player : checkCards(supplementCards, color)
+        Player --> Round : booléen
+        alt joueur possède assez ET accepte de les jouer
+            Round -> Player : removeTransportCards(baseCards + supplementCards)
+            Round -> Game : discardTransportCards(baseCards + supplementCards)
+            Round -> Player : removePieces(size)
+            Round -> Player : addPoint(scorePour(size))
+            Round -> Game : markLine(tunnel, joueur)
+        else pas assez de cartes ou refus
+            Round --> View : cartes reprises, tour passé
+            View --> Joueur : message "Tunnel non pris"
+        end
+    end
+
+    Round -> Game : discardTransportCards(revealedCards)
+end
+@enduml
+

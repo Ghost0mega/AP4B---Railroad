@@ -1,0 +1,23 @@
+@startuml
+actor Joueur
+participant "CardView" as View
+participant "Round" as Round
+participant "Game" as Game
+participant "Player" as Player
+
+Joueur -> View : clic sur le dessus de la pioche
+View -> Round : pickDeck()
+Round -> Round : validation()
+note right of Round: Dans le cas où il n'y a plus de cartes\nni dans la pioche ni dans la défausse,\nl'action n'est pas disponible.
+
+Round -> Game : playerDrawTransportCard(0) indice de la pile
+alt pioche vide
+    Game -> Game : refillDeck()
+end
+Game --> Round : card
+Round -> Player : addTransportCard(card)
+Round -> Round : pickedCards++
+note right of Round : Une Type.NEUTRAL aveugle\ncompte pour une seule carte
+Round --> View : Mise à jour de la vue
+View --> Joueur : affiche la main
+@enduml

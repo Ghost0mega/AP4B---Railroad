@@ -1,0 +1,33 @@
+@startuml
+actor Joueur
+participant "RouteView\n(JavaFX)" as View
+participant "Round" as Round
+participant "Game\n(contrôleur)" as Game
+participant "Player" as Player
+
+Joueur -> View : sélectionne la route et les cartes
+View -> Round : canBuild(line, cards)
+Round -> Round : checkBuild()
+
+Round -> Game : isFree(line)
+Game --> Round : booléen
+alt route prise ou indisponible (route double, 2-3 joueurs)
+    Round --> View : erreur "Route indisponible"
+    View --> Joueur : message d'erreur
+else route disponible
+    Round -> Round : validateCards(Line, cards)
+    alt cartes invalides
+        Round --> View : erreur "Cartes incorrectes"
+        View --> Joueur : message d'erreur
+    else cartes valides
+        Round -> Player : removeTransportCards(cards)
+        Round -> Game : discadTransportCards(cards)
+        Round -> Game : markLine(Line, joueur)
+        Round -> Player : removePieces(size)
+        Round -> Player : addPoints(scorePour(size)
+        Round --> View : route prise
+        View --> Joueur : affiche la route et le score
+    end
+end
+@enduml
+
