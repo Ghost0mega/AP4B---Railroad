@@ -1,125 +1,245 @@
 package fr.utbm.ap4b.game;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 
-import fr.utbm.ap4b.piece.*;
-import fr.utbm.ap4b.board.*;
+import fr.utbm.ap4b.board.Board;
+import fr.utbm.ap4b.board.Line;
+import fr.utbm.ap4b.piece.ObjectiveCard;
+import fr.utbm.ap4b.piece.Station;
+import fr.utbm.ap4b.piece.TransportCard;
 
 public class Player {
-	//Attributes:
-    private int id;
-	private static int nextId;
-	private int points;
-    private int pieces;
-	private int amountOfPieces;
+    // Attributs
+    private final int id;
+    private static int nextId = 0;
+    private int points;
+    private int amountOfPieces;
     private String username;
-    private List<ObjectiveCard> objectiveCards;
-    private List<TransportCard> transportCards;
-	
-	//Constructors:
-	public Player() {
-		this.id = nextId++;
-		this.username = "Player" + this.id;
-		this.objectiveCards = new ArrayList<ObjectiveCard>();
-		this.transportCards = new ArrayList<TransportCard>();
-		this.amountOfPieces = 0;
-	}
+    private final List<ObjectiveCard> objectiveCards;
+    private final List<TransportCard> transportCards;
+    private final List<Station> ownedStations;
 
-	public Player(String username) {
-		this();
-		if (username != null && !username.isBlank()) {
-			this.username = username;
-		}
-	}
-	
-	//Methods:
-	public int getId() { return this.id; }
-	public void setPoints(int amount) { this.points = amount; }
-	public void addPoints(int amount) { this.points += amount; }
-	public int getPoints() { return this.points; }
-	public void setPieces(int amount) { this.pieces = amount; }
-	public void removePieces(int amount) { this.pieces -= amount; }
-	public int getPieces() {return this.pieces; }
-	public void setUsername(String username) { this.username = username; }
-	public String getUsername() { return this.username; }
-	public List<ObjectiveCard> getObjectiveCards() { return this.objectiveCards; }
-	public List<TransportCard> gettransportCards() { return this.transportCards; }
-	public int getAmountOfPieces() { return this.amountOfPieces; }
-	public void setAmountOfPieces(int amountOfPieces) { this.amountOfPieces = amountOfPieces; }
+    // Constructeurs
+    public Player() {
+        this.id = nextId++;
+        this.username = "Player" + this.id;
+        this.points = 0;
+        this.amountOfPieces = 0;
+        this.objectiveCards = new ArrayList<>();
+        this.transportCards = new ArrayList<>();
+        this.ownedStations = new ArrayList<>();
+    }
 
-	public void addTransportCard(TransportCard TransportCard) { this.transportCards.add(TransportCard); }
-	public void addTransportCards(List<TransportCard> cards) { this.transportCards.addAll(cards); }
-	public void removeTransportCard(TransportCard TransportCard) { this.transportCards.remove(TransportCard); }
-	
-	public void addObjectiveCard(ObjectiveCard objectiveCard) { this.objectiveCards.add(objectiveCard); }
-	public void addObjectiveCards(List<ObjectiveCard> cards) { this.objectiveCards.addAll(cards); }
-	public void removeObjectiveCard(ObjectiveCard objectiveCard) { this.objectiveCards.remove(objectiveCard); }
+    public Player(String username) {
+        this();
+        if (username != null && !username.isBlank()) {
+            this.username = username.trim();
+        }
+    }
 
-	public int countTransportCards(Color color) {
-		int n = 0;
-		for (TransportCard TransportCard : this.transportCards) {
-			if (TransportCard.getType() == color) {
-				n++;
-			}
-		}
-		return n;
-	}
+    // Identité & score
+    public int getId() {
+        return id;
+    }
 
-	public boolean canAffordTransport(Line line) {
-		if (this.amountOfPieces < line.getLength()) {
-			return false;
-		}
+    public String getUsername() {
+        return username;
+    }
 
-		if (line.getColor() == Color.NEUTRAL) {
-			for (Color color : Color.values()) {
-				if (color != Color.NEUTRAL && countTransportCards(color) >= line.getLength()) {
-					return true;
-				}
-			}
-			return false;
-		}
+    public void setUsername(String username) {
+        if (username != null && !username.isBlank()) {
+            this.username = username.trim();
+        }
+    }
 
-		return countTransportCards(line.getColor()) >= line.getLength();
-	}
+    public int getPoints() {
+        return points;
+    }
 
-	public List<TransportCard> payTransport(Line line, Color chosenColor) {
-		int needed = line.getLength();
-		Color effectiveColor = (line.getColor() == Color.NEUTRAL) ? chosenColor : line.getColor();
+    public void setPoints(int points) {
+        this.points = points;
+    }
 
-		if (effectiveColor == null || effectiveColor == Color.NEUTRAL) {
-			throw new IllegalArgumentException("Couleur invalide pour la ligne " + line);
-		}
-		if (line.getColor() != Color.NEUTRAL && chosenColor != null && chosenColor != line.getColor()) {
-			throw new IllegalArgumentException("La couleur choisie ne correspond pas à la ligne");
-		}
-		if (this.amountOfPieces < needed || countTransportCards(effectiveColor) < needed) {
-			throw new IllegalStateException("Le joueur ne peut pas payer cette ligne");
-		}
+    public void addPoints(int amount) {
+        this.points += amount;
+    }
 
-		List<TransportCard> discarded = new ArrayList<>();
-		Iterator<TransportCard> it = this.transportCards.iterator();
-		while (it.hasNext() && discarded.size() < needed) {
-			TransportCard card = it.next();
-			if (card.getType() == effectiveColor) {
-				discarded.add(card);
-				it.remove();
-			}
-		}
+    // Pions (source unique)
+    public int getAmountOfPieces() {
+        return amountOfPieces;
+    }
 
-		this.amountOfPieces -= needed;
-		return discarded;
-	}
+    public void setAmountOfPieces(int amountOfPieces) {
+        if (amountOfPieces < 0) {
+            throw new IllegalArgumentException("Le nombre de pions ne peut pas être négatif.");
+        }
+        this.amountOfPieces = amountOfPieces;
+    }
 
-	public List<Station> getOwnedStations() {
-		return null;
-		//TODO
-	}
+    public void removePieces(int amount) {
+        if (amount < 0 || amount > this.amountOfPieces) {
+            throw new IllegalArgumentException("Retrait de pions invalide : " + amount);
+        }
+        this.amountOfPieces -= amount;
+    }
 
-	@Override
-	public String toString() {
-		return this.username + " (id=" + this.id + ", trains=" + this.amountOfPieces
-				+ ", cartes=" + this.transportCards.size() + ", objectifs=" + this.objectiveCards.size() + ")";
-	}
+    // Cartes Transport
+    public List<TransportCard> getTransportCards() {
+        return transportCards;
+    }
+
+    public void addTransportCard(TransportCard card) {
+        if (card != null) {
+            transportCards.add(card);
+        }
+    }
+
+    public void addTransportCards(List<TransportCard> cards) {
+        if (cards != null) {
+            for (TransportCard card : cards) {
+                addTransportCard(card);
+            }
+        }
+    }
+
+    public void removeTransportCard(TransportCard card) {
+        transportCards.remove(card);
+    }
+
+    public int countTransportCards(Color color) {
+        if (color == null) {
+            return 0;
+        }
+        int count = 0;
+        for (TransportCard card : transportCards) {
+            if (card.getType() == color) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // Cartes Objectif
+    public List<ObjectiveCard> getObjectiveCards() {
+        return objectiveCards;
+    }
+
+    public void addObjectiveCard(ObjectiveCard card) {
+        if (card != null) {
+            objectiveCards.add(card);
+        }
+    }
+
+    public void addObjectiveCards(List<ObjectiveCard> cards) {
+        if (cards != null) {
+            for (ObjectiveCard card : cards) {
+                addObjectiveCard(card);
+            }
+        }
+    }
+
+    public void removeObjectiveCard(ObjectiveCard card) {
+        objectiveCards.remove(card);
+    }
+
+    // Gares
+    public List<Station> getOwnedStations() {
+        return Collections.unmodifiableList(ownedStations);
+    }
+
+    public void addStation(Station station) {
+        if (station != null && !ownedStations.contains(station)) {
+            station.setOwner(this);
+            ownedStations.add(station);
+        }
+    }
+
+    // Logique de prise de ligne
+    public boolean canAffordTransport(Line line) {
+        if (line == null || amountOfPieces < line.getLength()) {
+            return false;
+        }
+
+        int needed = line.getLength();
+        int neutralCount = countTransportCards(Color.NEUTRAL);
+
+        if (line.getColor() == Color.NEUTRAL) {
+            for (Color color : Color.values()) {
+                if (color != Color.NEUTRAL && countTransportCards(color) + neutralCount >= needed) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        return countTransportCards(line.getColor()) + neutralCount >= needed;
+    }
+
+    public List<TransportCard> payTransport(Line line, Color chosenColor) {
+        Objects.requireNonNull(line, "La ligne ne peut pas être nulle.");
+        int needed = line.getLength();
+        Color effectiveColor = (line.getColor() == Color.NEUTRAL) ? chosenColor : line.getColor();
+
+        if (effectiveColor == null || effectiveColor == Color.NEUTRAL) {
+            throw new IllegalArgumentException("Couleur invalide pour la ligne " + line);
+        }
+        if (line.getColor() != Color.NEUTRAL && chosenColor != null && chosenColor != line.getColor()) {
+            throw new IllegalArgumentException("La couleur choisie ne correspond pas à la ligne");
+        }
+        if (!canAffordTransport(line)) {
+            throw new IllegalStateException("Le joueur ne peut pas payer cette ligne");
+        }
+
+        List<TransportCard> discarded = new ArrayList<>();
+        Iterator<TransportCard> it = transportCards.iterator();
+
+        // 1. Utiliser d'abord les cartes de la couleur demandée
+        while (it.hasNext() && discarded.size() < needed) {
+            TransportCard card = it.next();
+            if (card.getType() == effectiveColor) {
+                discarded.add(card);
+                it.remove();
+            }
+        }
+
+        // 2. Compléter avec des cartes NEUTRAL si besoin
+        if (discarded.size() < needed) {
+            it = transportCards.iterator();
+            while (it.hasNext() && discarded.size() < needed) {
+                TransportCard card = it.next();
+                if (card.getType() == Color.NEUTRAL) {
+                    discarded.add(card);
+                    it.remove();
+                }
+            }
+        }
+
+        if (discarded.size() < needed) {
+            // Rollback minimal si jamais l'état était incohérent
+            transportCards.addAll(discarded);
+            throw new IllegalStateException("Pas assez de cartes pour payer la ligne");
+        }
+
+        amountOfPieces -= needed;
+        return discarded;
+    }
+
+    public List<Line> getClaimedLines(Board board) {
+        if (board == null) {
+            return List.of();
+        }
+        return board.getLines().stream()
+                .filter(line -> this.equals(line.getOwner()))
+                .toList();
+    }
+
+    @Override
+    public String toString() {
+        return username + " (id=" + id + ", points=" + points + ", trains=" + amountOfPieces
+                + ", cartes=" + transportCards.size() + ", objectifs=" + objectiveCards.size() + ")";
+    }
 }
